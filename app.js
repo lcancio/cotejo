@@ -513,6 +513,57 @@
     const off = L.sources.filter((s) => S.excluded.has(s.id)).map((s) => `<li class="off"><span class="n" style="--h:0">–</span><div><div class="t">${esc(s.title)}</div><div class="m">${esc(t('lgEx'))}</div></div><div style="text-align:right"><input type="checkbox" data-ex="${esc(s.id)}" style="width:20px;height:20px"></div></li>`);
     return rows.length || off.length ? `<p class="small mute" style="margin:0 0 10px">${t('srcHint')}</p><ul class="srcs" id="srcList">${rows.join('')}${off.join('')}</ul>` : `<p class="mute">${t('srcNone')}</p>`;
   }
+  /** Correcciones ordenadas: primero lo que no tiene cita, luego paráfrasis, luego lo citado. */
+  function fixItems() {
+    const rep = S.last.rep;
+    const order = { uncited: 0, paraphrase: 1, cited: 2 };
+    return [...rep.segments.map((s, i) => ({ ...s, k: 'seg', i, type: s.cited ? 'cited' : 'uncited' })), ...rep.paraphrases.map((s, i) => ({ ...s, k: 'par', i, type: 'paraphrase' }))]
+      .sort((a, b) => order[a.type] - order[b.type] || a.start - b.start);
+  }
+  const TYPE = () => ({ uncited: [t('lgUnc'), '#ff5d47', t('doUnc')], cited: [t('lgCit'), '#f2b233', t('doCit')], paraphrase: [t('lgPara'), '#8b7bff', t('doPara')] });
+  const cut = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
+  function fixListHtml() {
+    const items = fixItems(), L = S.last, TY = TYPE();
+    if (!items.length) return `<div class="alert ok"><span class="dot">✓</span><div><b>${t('fixNone')}</b></div></div>`;
+    const row = (it, n) => {
+      const info = L.rep.sources[it.src - 1] || {};
+      return `<li class="fx${n >= 8 ? ' more hidden' : ''}"><span class="ty" style="background:${TY[it.type][1]}">${esc(TY[it.type][0])}</span>
+        <div><q>${esc(cut(L.P.text.slice(it.start, it.end).trim(), 190))}</q><div class="small mute">${t('colSrc')} ${it.src}: ${esc(cut(info.title || '', 90))} · ${esc(TY[it.type][2])}</div></div>
+        <button class="btn sm" data-k="${it.k}" data-i="${it.i}">${t('see')}</button></li>`;
+    };
+    return `<ol class="fixes" id="fixList">${items.map(row).join('')}</ol>${items.length > 8 ? `<button class="btn sm" id="fixMore">${t('seeAll', items.length)}</button>` : ''}`;
+  }
+  function evidenceHtml(dateStr) {
+    const L = S.last, rep = L.rep, doc = L.doc, TY = TYPE(), items = fixItems();
+    const cit = Math.round((rep.similarity - rep.uncitedSimilarity) * 10) / 10;
+    const attn = L.refs.filter((r) => r.status !== 'ok' && r.status !== 'nf');
+    const MAX = 40;
+    return `<section id="evidence">
+      <header class="ev-h"><b>Cotejo</b><span>${t('evT')}</span></header>
+      <table class="ev-k"><tr><td><span>${t('cDoc')}</span><b>${esc(doc.name)}</b></td><td><span>${t('cDate')}</span><b>${esc(dateStr)}</b></td></tr></table>
+      <div class="ev-n">
+        <div><b>${rep.similarity}%</b><span>${t('similarity')}</span></div>
+        <div><b style="color:#d43c27">${rep.uncitedSimilarity}%</b><span>${t('pUncited')}</span></div>
+        <div><b>${cit}%</b><span>${t('pCited')}</span></div>
+        <div><b>${rep.paraphraseCount}</b><span>${t('pPara')}</span></div>
+        <div><b>${rep.sources.length}</b><span>${t('pSources')}</span></div>
+        <div><b>${rep.totalWords.toLocaleString(lang)}</b><span>${t('pWords')}</span></div>
+      </div>
+      <p class="ev-v">${verdict(rep)}</p>
+      ${rep.sources.length ? `<h4>${t('srcT')}</h4><table class="ev-t"><thead><tr><th>#</th><th>${t('colSrc')}</th><th>%</th></tr></thead><tbody>${rep.sources.map((s) => { const m = L.byId.get(s.id)?.meta; return `<tr><td>${s.n}</td><td>${m ? C.formatAPA(m, lang).html : esc(s.title || '')}</td><td>${s.pct}</td></tr>`; }).join('')}</tbody></table>` : ''}
+      <h4>${t('fixT')} (${items.length})</h4>
+      ${items.length ? `<table class="ev-t"><thead><tr><th>#</th><th>${t('colFrag')}</th><th>${t('colType')}</th><th>${t('colDo')}</th></tr></thead><tbody>${items.slice(0, MAX).map((it, n) => `<tr><td>${n + 1}</td><td>“${esc(cut(L.P.text.slice(it.start, it.end).trim(), 260))}” <small>(${t('colSrc')} ${it.src})</small></td><td style="white-space:nowrap"><i class="sw" style="background:${TY[it.type][1]}"></i>${esc(TY[it.type][0])}</td><td>${esc(TY[it.type][2])}</td></tr>`).join('')}</tbody></table>${items.length > MAX ? `<p class="small">${t('moreFix', items.length - MAX)}</p>` : ''}` : `<p>${t('fixNone')}</p>`}
+      ${attn.length ? `<h4>${t('refsAttn')} (${attn.length})</h4><table class="ev-t"><tbody>${attn.map((r) => `<tr><td>${esc(r.raw)}</td><td style="white-space:nowrap">${esc({ mismatch: t('rMis'), baddoi: t('rBad'), noresp: t('rNo'), titlediff: t('rTitle') }[r.status])}</td></tr>`).join('')}</tbody></table>` : ''}
+      <h4>${t('certT')}</h4>
+      <table class="ev-t ev-c"><tbody>
+        <tr><td>${t('cHash')}</td><td class="mono">${doc.hash}</td></tr>
+        <tr><td>${t('cRep')}</td><td class="mono">${L.fingerprint}</td></tr>
+        <tr><td>${t('cVerify')}</td><td class="mono">${esc(location.origin + location.pathname)}?h=${doc.hash}#verificar</td></tr>
+        <tr><td>${t('cTool')}</td><td>${t('cToolV', C.VERSION, C.AUTHOR)}</td></tr>
+      </tbody></table>
+      <p class="small">${t('cNote')} ${t('disclaimer')}</p>
+    </section>`;
+  }
   function render() {
     const L = S.last, rep = L.rep, doc = L.doc;
     const dateStr = L.meta.date.toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-DO', { dateStyle: 'long', timeStyle: 'short' });
@@ -534,7 +585,7 @@
             <li><b>${rep.sources.length}</b><span>${t('pSources')}</span></li>
             <li><b>${rep.totalWords.toLocaleString(lang)}</b><span>${t('pWords')}</span></li>
           </ul>
-          <div class="acts"><button class="btn blue" id="dl">${t('download')}</button><button class="btn" id="pr">${t('print')}</button><button class="btn" id="again">${t('newA')}</button></div>
+          <div class="acts"><button class="btn pri" id="pr0">${t('printEv')}</button><button class="btn" id="dl">${t('download')}</button><button class="btn" id="again">${t('newA')}</button></div>
         </div>
       </div>
       <div class="strip"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">${t('stripT')}</h3><span class="small mute">${t('stripD')}</span></div>
@@ -542,6 +593,7 @@
         <div class="legend"><span><i style="background:color-mix(in srgb,var(--mint) 55%,var(--card))"></i>${t('lgOrig')}</span><span><i style="background:#ff5d47"></i>${t('lgUnc')}</span><span><i style="background:#f2b233"></i>${t('lgCit')}</span><span><i style="background:#8b7bff"></i>${t('lgPara')}</span><span><i style="background:var(--line)"></i>${t('lgEx')}</span></div>
       </div>
       <div class="alerts">${alertsHtml()}</div>
+      <section class="sec"><h3>${t('fixT')}</h3><p class="small mute" style="margin-top:-4px">${t('fixD')}</p>${fixListHtml()}</section>
       <div class="two">
         <div><h3>${t('docT')}</h3><p class="small mute" style="margin-top:-4px">${t('docD')}</p><div class="doc" id="docView">${highlight(L.P.text, rep)}</div></div>
         <aside class="side"><div class="card hidden" id="cmpCard"></div><div class="card" id="srcCard"><h3>${t('srcT')}</h3>${sourcesHtml()}</div></aside>
@@ -561,13 +613,21 @@
         </dl>
         <p class="small"><a href="${esc(verifyUrl)}">${t('cVerify')}</a></p>
         <p class="small mute" style="margin:0">${t('cNote')}</p>
-      </section>`;
+      </section>${evidenceHtml(dateStr)}`;
     $('report').classList.remove('hidden');
     bindReport();
   }
   function bindReport() {
     $('dl').onclick = download;
-    $('pr').onclick = () => window.print();
+    $('pr0').onclick = () => { document.body.classList.add('pev'); window.print(); };
+    const fl = $('fixList');
+    if (fl) fl.onclick = (e) => {
+      const b = e.target.closest('button[data-k]'); if (!b) return;
+      const m = $('docView').querySelector(`mark[data-k="${b.dataset.k}"][data-i="${b.dataset.i}"]`);
+      if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showCompare(b.dataset.k, +b.dataset.i, m);
+    };
+    if ($('fixMore')) $('fixMore').onclick = (e) => { document.querySelectorAll('#fixList .more').forEach((x) => x.classList.remove('hidden')); e.target.remove(); };
     $('again').onclick = () => { $('report').classList.add('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     $('strip').onclick = (e) => {
       const b = e.target.closest('i'); if (!b) return;
@@ -706,6 +766,7 @@
     if (view === 'verificar') { const h = new URLSearchParams(location.search).get('h'); if (h && !$('vHash').value) $('vHash').value = h; }
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('afterprint', () => document.body.classList.remove('pev'));
 
   // ---------- Eventos ----------
   const refresh = () => { $('go').disabled = !(S.file || $('paste').value.trim().length > 200); };

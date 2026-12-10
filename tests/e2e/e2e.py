@@ -115,6 +115,14 @@ with sync_playwright() as p:
         check(f'[{tag}] DOI de DataCite (Zenodo) aceptado', 'Taveras' in refs and refs.count('DOI no existe') == 1)
         check(f'[{tag}] título traducido no se acusa', 'título distinto' in refs and 'DOI de otro trabajo' not in refs)
         check(f'[{tag}] constancia con autoría', 'Luis Miguel Cancio Cordero' in txt and len(re.findall(r'\b[0-9a-f]{64}\b', txt)) == 2)
+        # lista de correcciones y constancia imprimible
+        check(f'[{tag}] lista de correcciones', pg.locator('#fixList li').count() >= 3 and 'Coincide sin cita' in pg.inner_text('#fixList li:first-child'))
+        pg.locator('#fixList button[data-k]').first.click(); pg.wait_for_selector('#cmpCard:not(.hidden)'); pg.click('#cmpClose')
+        pg.evaluate("document.body.classList.add('pev')"); pg.emulate_media(media='print')
+        ev = pg.inner_text('#evidence')
+        check(f'[{tag}] constancia imprimible', pg.locator('#evidence').is_visible() and not pg.locator('#docView').is_visible() and 'Qué corregir' in ev and 'Luis Miguel Cancio Cordero' in ev and 'Gómez, C. (2021)' in ev)
+        if tag == 'desk': pg.pdf(path='constancia.pdf', format='Letter', print_background=True)
+        pg.emulate_media(media='screen'); pg.evaluate("document.body.classList.remove('pev')")
         # comparación lado a lado
         pg.locator('#docView mark:not(.para)').first.click()
         pg.wait_for_selector('#cmpCard:not(.hidden)')

@@ -20,7 +20,8 @@ Verificador **abierto y gratuito** de originalidad para tesis, monográficos y a
 | Trabajos locales y modo docente | Compara con los trabajos que agregues, o un grupo completo entre sí (mapa de calor por pares). |
 | Referencias falsas | Verifica cada referencia en Crossref: DOI inexistente, DOI de otro trabajo o referencia no encontrada. |
 | Trucos para burlar verificadores | Letras de otro alfabeto, caracteres invisibles, espacios raros; en Word: texto oculto, en blanco, diminuto o con estilos ocultos, notas al pie y cuadros de texto. |
-| Constancia | Huella SHA-256 del archivo y del informe, y página para **verificar** que el archivo entregado es el analizado. |
+| Qué corregir | Lista de fragmentos ordenada por prioridad (sin cita, paráfrasis, citado), cada uno con su fuente y qué hacer. |
+| Constancia imprimible | Un botón imprime o guarda en PDF una constancia de 1 a 2 páginas: resultado, fuentes en APA 7, correcciones, referencias a revisar, huellas SHA-256 y enlace para **verificar** que el archivo entregado es el analizado. |
 
 **Idiomas de la interfaz:** español, inglés y portugués.
 
@@ -58,7 +59,7 @@ Una vez instalada abre sin internet. Sin conexión revisa alteraciones y compara
 | `manifest.webmanifest`, `sw.js`, `icons/` | App instalable y funcionamiento sin conexión. |
 | `CITATION.cff` | Cómo citar el software (GitHub muestra el botón «Cite this repository»). |
 | `tests/engine.test.js` | 31 pruebas unitarias del motor. |
-| `tests/e2e/` | 51 comprobaciones en navegador: escritorio y móvil, comparación lado a lado, cita APA, exclusión de fuentes, idiomas, PDF, sin conexión, modo docente, verificación de constancia y app instalable. |
+| `tests/e2e/` | 55 comprobaciones en navegador: escritorio y móvil, comparación lado a lado, cita APA, exclusión de fuentes, idiomas, PDF, sin conexión, modo docente, verificación de constancia y app instalable. |
 
 ## Pruebas
 

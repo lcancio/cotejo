@@ -324,7 +324,29 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 .cert dt{color:var(--mute);font-size:14px}.cert dd{margin:0}
 @media(max-width:600px){.cert dl{grid-template-columns:minmax(0,1fr);gap:2px}.cert dd{margin-bottom:10px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0}}
-@media print{nav,.hero,#v-home-setup,#v-home-feat,#progress,.acts,.side .card:not(#srcCard),footer,#cmpCard{display:none!important}body{background:#fff;color:#000}.doc{max-height:none;overflow:visible;border:0}.two{grid-template-columns:1fr}}
+.fixes{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;counter-reset:fx}
+.fixes li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--paper);border-radius:14px;padding:12px 14px}
+.fixes .ty{color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;margin-top:2px}
+.fixes q{font:16px/1.5 Georgia,serif;display:block;margin-bottom:4px}
+@media(max-width:600px){.fixes li{grid-template-columns:minmax(0,1fr)}.fixes .ty{justify-self:start}}
+#evidence{display:none}
+@media print{
+  nav,.hero,#v-home-setup,#v-home-feat,#progress,.acts,.side .card:not(#srcCard),footer,#cmpCard{display:none!important}body{background:#fff;color:#000}.doc{max-height:none;overflow:visible;border:0}.two{grid-template-columns:1fr}
+  body.pev #report .wrap>*:not(#evidence){display:none!important}
+  body.pev #evidence{display:block;color:#000;font:11pt/1.45 system-ui,sans-serif}
+  #evidence .ev-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1f2bd9;padding-bottom:6px;margin-bottom:10px}
+  #evidence .ev-h b{font:26pt/1 "Instrument Serif",Georgia,serif;color:#1f2bd9}#evidence .ev-h span{font-weight:700}
+  #evidence .ev-k{width:100%;margin-bottom:10px}#evidence .ev-k td{border:0;padding:2px 0}#evidence .ev-k span{display:block;font-size:9pt;color:#555}
+  #evidence .ev-n{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 10px}
+  #evidence .ev-n div{border:1px solid #ccd;border-radius:8px;padding:6px 8px}#evidence .ev-n b{display:block;font:20pt/1 "Instrument Serif",Georgia,serif}#evidence .ev-n span{font-size:9pt;color:#555}
+  #evidence .ev-v{font:15pt/1.2 "Instrument Serif",Georgia,serif;margin:4px 0 10px}#evidence .ev-v em{color:#d43c27}
+  #evidence h4{font-size:12pt;margin:14px 0 6px;border-bottom:1px solid #ccd;padding-bottom:3px;break-after:avoid}
+  #evidence .ev-t{width:100%;border-collapse:collapse;font-size:9.5pt}#evidence .ev-t th,#evidence .ev-t td{border-bottom:1px solid #e3e3ee;padding:4px 6px;vertical-align:top;text-align:left}
+  #evidence .ev-t tr{break-inside:avoid}#evidence .ev-t i.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  #evidence .ev-c td:first-child{width:28%;color:#555}#evidence .mono{font-size:8.5pt}
+  #evidence .small{font-size:8.5pt;color:#555}
+  @page{margin:16mm 14mm}
+}
 </style>
 <section id="report" class="hidden"><div class="wrap" id="reportInner"></div></section>
 
