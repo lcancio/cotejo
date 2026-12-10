@@ -12,7 +12,7 @@
   else root.Cotejo = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
   const AUTHOR = 'Luis Miguel Cancio Cordero';
 
   // ---------- Palabras vacías (sin tildes, porque normalizamos) ----------
@@ -452,7 +452,11 @@
       let p;
       while ((p = pRe.exec(xml))) {
         const pPr = (p[0].match(/<w:pPr>([\s\S]*?)<\/w:pPr>/) || [, ''])[1];
-        const ind = +((pPr.match(/<w:ind\b[^>]*w:(?:left|start)="(\d+)"/) || [])[1] || 0);
+        const indTag = (pPr.match(/<w:ind\b[^>]*\/?>/) || [''])[0];
+        const left = +((indTag.match(/w:(?:left|start)="(\d+)"/) || [])[1] || 0);
+        const hanging = +((indTag.match(/w:hanging="(\d+)"/) || [])[1] || 0);
+        // sangría francesa (referencias bibliográficas) no es una cita en bloque
+        const ind = hanging >= 360 ? 0 : left;
         const pStyle = (pPr.match(/<w:pStyle w:val="([^"]+)"/) || [])[1];
         let line = '';
         const rRe = /<w:r[ >][\s\S]*?<\/w:r>/g;

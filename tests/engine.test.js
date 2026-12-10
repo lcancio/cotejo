@@ -198,6 +198,12 @@ test('Word: notas al pie, cuadros de texto, estilos ocultos y citas en bloque', 
   assert.strictEqual(d.parts.textboxes, 1);
 });
 
+test('la sangría francesa de las referencias no se toma como cita en bloque', () => {
+  const long = Array.from({ length: 45 }, (_, i) => 'ref' + i).join(' ');
+  const d = C.parseDocx('<w:p><w:pPr><w:ind w:left="720" w:hanging="720"/></w:pPr><w:r><w:t>' + long + '</w:t></w:r></w:p>');
+  assert.strictEqual(d.blockQuotes.length, 0);
+});
+
 test('el texto en blanco entre palabras deja un espacio (no pega palabras)', () => {
   const xml = '<w:p><w:r><w:t>uno</w:t></w:r><w:r><w:rPr><w:color w:val="FFFFFF"/></w:rPr><w:t>x</w:t></w:r><w:r><w:t>dos</w:t></w:r></w:p>';
   assert.strictEqual(C.parseDocx(xml).text, 'uno dos');
