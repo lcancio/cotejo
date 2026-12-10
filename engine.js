@@ -12,7 +12,7 @@
   else root.Cotejo = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '0.2.1';
+  const VERSION = '0.2.2';
   const AUTHOR = 'Luis Miguel Cancio Cordero';
 
   // ---------- Palabras vacías (sin tildes, porque normalizamos) ----------
@@ -216,7 +216,10 @@
       if (owner[i] === -1) { i++; continue; }
       let j = i;
       while (j < N && owner[j] !== -1) j++;
-      if (j - i < o.minRun) for (let t = i; t < j; t++) { owner[t] = -1; kind[t] = ''; }
+      const content = active.slice(i, j).filter((w) => !w.stop);
+      const proper = content.filter((w) => /^\p{Lu}/u.test(w.w) || /^[\p{Lu}\d]{2,}$/u.test(w.w)).length;
+      // tramos cortos (frases hechas) o formados casi solo por nombres propios (instituciones, lugares)
+      if (j - i < o.minRun || (j - i < 20 && content.length && proper / content.length >= 0.6)) for (let t = i; t < j; t++) { owner[t] = -1; kind[t] = ''; }
       i = j;
     }
     // 1b) tramos confirmados en el texto completo de un artículo (sin el texto a mano)

@@ -379,23 +379,38 @@
     L.fingerprint = await C.sha256Hex(JSON.stringify({ doc: L.doc.hash, sim: L.rep.similarity, unc: L.rep.uncitedSimilarity, segs: L.rep.segments.map((s) => [s.start, s.end, s.src]), refs: L.refs.map((r) => r.status), v: C.VERSION, d: L.meta.date.toISOString() }));
   }
 
+  // Crossref limita las consultas rápidas y las corta sin aviso: una a la vez, con pausa y reintentos.
+  const CR_MAIL = 'mailto=cotejo-app@users.noreply.github.com';
+  async function crGet(url) {
+    for (let a = 0; a < 3; a++) {
+      const j = await getJSON(url + (url.includes('?') ? '&' : '?') + CR_MAIL, 'cr');
+      if (j) return j;
+      await sleep(1200 * (a + 1));
+    }
+    return null;
+  }
   async function verifyRefs(refs) {
     const out = [];
-    await pool(refs, 2, async (r, k) => {
-      let status = 'nf', found = null;
+    for (const r of refs) {
+      let status = 'nf', found = null, answered = false;
       if (r.doi) {
-        const j = await getJSON(`${API.cr}/${encodeURIComponent(r.doi)}`, 'cr');
+        const j = await crGet(`${API.cr}/${encodeURIComponent(r.doi)}`);
+        if (j) answered = true;
         if (j?.message) { found = j.message; status = !r.title || C.titleSim(r.title, (found.title || [])[0] || '') >= 0.5 ? 'ok' : 'mismatch'; }
         else if (j?.__404) status = 'baddoi';
+        await sleep(250);
       }
       if (!found && r.title) {
-        const j = await getJSON(`${API.cr}?rows=1&select=DOI,title&query.bibliographic=${encodeURIComponent(r.raw.slice(0, 300))}`, 'cr');
+        const j = await crGet(`${API.cr}?rows=1&select=DOI,title&query.bibliographic=${encodeURIComponent(r.raw.slice(0, 300))}`);
+        if (j) answered = true;
         const it = j?.message?.items?.[0];
         if (it && C.titleSim(r.title, (it.title || [])[0]) >= 0.6) { found = it; if (status !== 'baddoi') status = 'ok'; }
+        await sleep(250);
       }
+      if (!answered) status = 'noresp';
       stepCount('cr', status === 'ok' ? 1 : 0);
-      out[k] = { ...r, status, foundDoi: found?.DOI || null };
-    });
+      out.push({ ...r, status, foundDoi: found?.DOI || null });
+    }
     return out;
   }
 
@@ -464,6 +479,8 @@
     if (L.doc.images >= 3) a.push(['warn', t('aImg', L.doc.images), t('aImgD')]);
     const fake = L.refs.filter((r) => r.status === 'baddoi' || r.status === 'mismatch').length;
     if (fake) a.push(['bad', t('aRef', fake), t('aRefD')]);
+    const noresp = L.refs.filter((r) => r.status === 'noresp').length;
+    if (noresp) a.push(['warn', t('aCr', noresp), t('aCrD')]);
     if (L.meta.oaBlocked) a.push(['warn', t('aOA'), t('aOAD')]);
     else if (L.meta.failed > 2) a.push(['warn', t('aNet'), t('aNetD')]);
     if (!a.length) a.push(['ok', t('aOk'), t('aOkD')]);
@@ -483,7 +500,7 @@
     const dateStr = L.meta.date.toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-DO', { dateStyle: 'long', timeStyle: 'short' });
     const verifyUrl = location.origin + location.pathname + '?h=' + doc.hash + '#verificar';
     const refRows = L.refs.map((r) => {
-      const [k, ti] = { ok: ['ok', t('rOk')], mismatch: ['bad', t('rMis')], baddoi: ['bad', t('rBad')], nf: ['warn', t('rNf')] }[r.status];
+      const [k, ti] = { ok: ['ok', t('rOk')], mismatch: ['bad', t('rMis')], baddoi: ['bad', t('rBad')], nf: ['warn', t('rNf')], noresp: ['warn', t('rNo')] }[r.status];
       return `<tr><td>${esc(r.raw)}</td><td><span class="tag ${k}">${ti}</span>${r.foundDoi ? `<br><a class="small" href="https://doi.org/${esc(r.foundDoi)}" target="_blank" rel="noopener">${esc(r.foundDoi)}</a>` : ''}</td></tr>`;
     }).join('');
     const cit = Math.round((rep.similarity - rep.uncitedSimilarity) * 10) / 10;

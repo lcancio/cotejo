@@ -198,6 +198,14 @@ test('Word: notas al pie, cuadros de texto, estilos ocultos y citas en bloque', 
   assert.strictEqual(d.parts.textboxes, 1);
 });
 
+test('los nombres de instituciones no cuentan como copia', () => {
+  const src = [{ id: 'x', title: 'x', text: 'Docentes del Instituto Superior de Formación Docente Salomé Ureña participaron en el estudio nacional.' }];
+  const r = C.analyze('El cuestionario se aplicó a estudiantes del Instituto Superior de Formación Docente Salomé Ureña en 2026 para medir actitudes.', src);
+  assert.strictEqual(r.similarity, 0);
+  const r2 = C.analyze(F.ORIGINAL + '\n' + F.COPIA, SOURCES);
+  assert.ok(r2.matchedWords >= 25, 'una copia normal sigue contando');
+});
+
 test('la sangría francesa de las referencias no se toma como cita en bloque', () => {
   const long = Array.from({ length: 45 }, (_, i) => 'ref' + i).join(' ');
   const d = C.parseDocx('<w:p><w:pPr><w:ind w:left="720" w:hanging="720"/></w:pPr><w:r><w:t>' + long + '</w:t></w:r></w:p>');
