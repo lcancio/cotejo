@@ -89,7 +89,7 @@ test('Word: separa el texto oculto, blanco y diminuto', () => {
     '<w:p><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:t>letra diminuta</w:t></w:r><w:r><w:t xml:space="preserve"> y esto se ve &amp; bien</w:t></w:r></w:p>' +
     '</w:body></w:document>';
   const d = C.parseDocxXml(xml);
-  assert.strictEqual(d.text, 'Texto visible normal.\n\n\n y esto se ve & bien');
+  assert.strictEqual(d.text, 'Texto visible normal.\n \n \n  y esto se ve & bien');
   assert.ok(d.hidden.vanish > 0 && d.hidden.white > 0 && d.hidden.tiny > 0);
   assert.strictEqual(d.hidden.samples.length, 3);
 });
@@ -100,7 +100,7 @@ test('selecciona frases de búsqueda repartidas y fuera de la bibliografía', ()
   assert.ok(q.length >= 3);
   const bib = C.findBiblioStart(doc);
   assert.ok(q.every((x) => x.start < bib));
-  assert.ok(q.every((x) => x.phrase.split(' ').length === 8));
+  assert.ok(q.every((x) => x.phrase.split(' ').length === 7));
 });
 
 test('detecta idioma', () => {
@@ -130,4 +130,107 @@ test('rendimiento: tesis de ~40 000 palabras contra 20 fuentes en menos de 3 s',
 test('una cita entre comillas excluida no se marca como paráfrasis', () => {
   const r = C.analyze(F.ORIGINAL + '\n' + F.CITA, SOURCES, { excludeQuotes: true });
   assert.strictEqual(r.paraphraseCount, 0);
+});
+
+// ---------- v0.2 ----------
+test('ubica el tramo copiado dentro de la fuente (comparación lado a lado)', () => {
+  const doc = F.ORIGINAL + '\n' + F.COPIA;
+  const r = C.analyze(doc, SOURCES);
+  const sg = r.segments[0];
+  const srcTxt = F.FUENTE_WIKI.slice(sg.srcStart, sg.srcEnd);
+  assert.match(srcTxt, /^Diversos estudios/);
+  assert.match(srcTxt, /sincrónicos$/);
+});
+
+test('distingue coincidencias citadas de las que no tienen cita', () => {
+  const citada = F.COPIA.replace(/\.$/, ' (Gómez, 2021).');
+  const r1 = C.analyze(F.ORIGINAL + '\n' + citada, SOURCES);
+  const r2 = C.analyze(F.ORIGINAL + '\n' + F.COPIA, SOURCES);
+  assert.ok(r1.segments[0].cited && r1.uncitedWords === 0, 'debe contar como citada');
+  assert.ok(!r2.segments[0].cited && r2.uncitedSimilarity === r2.similarity);
+});
+
+test('cita numérica estilo IEEE también cuenta como citada', () => {
+  const r = C.analyze(F.ORIGINAL + '\n' + F.COPIA.replace(/\.$/, ' [3].'), SOURCES);
+  assert.ok(r.segments[0].cited);
+});
+
+test('tramos confirmados en texto completo cuentan aunque la fuente no traiga texto', () => {
+  const doc = F.ORIGINAL + '\n' + F.COPIA;
+  const a = doc.indexOf('Diversos'), b = a + F.COPIA.length;
+  const r = C.analyze(doc, [{ id: 'W9', title: 'Artículo', fixed: [[a, b]] }]);
+  assert.ok(r.matchedWords >= 25);
+  assert.strictEqual(r.segments[0].kind, 'fulltext');
+});
+
+test('mapa por oraciones marca original, copiado y paráfrasis', () => {
+  const r = C.analyze([F.ORIGINAL, F.COPIA, F.PARAFRASIS].join('\n'), SOURCES);
+  const kinds = new Set(r.map.map((m) => m.kind));
+  assert.ok(kinds.has('original') && kinds.has('uncited') && kinds.has('paraphrase'), [...kinds].join(','));
+});
+
+test('excluye citas en bloque (rango indicado desde Word)', () => {
+  const doc = F.ORIGINAL + '\n' + F.COPIA;
+  const a = doc.indexOf('Diversos');
+  const r = C.analyze(doc, SOURCES, { blockQuotes: [[a, doc.length]] });
+  assert.strictEqual(r.similarity, 0);
+});
+
+test('Word: notas al pie, cuadros de texto, estilos ocultos y citas en bloque', () => {
+  const long = Array.from({ length: 45 }, (_, i) => 'palabra' + i).join(' ');
+  const doc = '<w:body>' +
+    '<w:p><w:r><w:t>Cuerpo principal.</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t>' + long + '</w:t></w:r></w:p>' +
+    '<w:p><w:r><w:rPr><w:rStyle w:val="Oculto"/></w:rPr><w:t>secreto</w:t></w:r></w:p>' +
+    '<w:p><w:r><mc:AlternateContent><mc:Choice><w:drawing><w:txbxContent><w:p><w:r><w:t>Texto en cuadro</w:t></w:r></w:p></w:txbxContent></w:drawing></mc:Choice><mc:Fallback><w:pict><w:txbxContent><w:p><w:r><w:t>Texto en cuadro</w:t></w:r></w:p></w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>' +
+    '</w:body>';
+  const styles = '<w:styles><w:style w:type="character" w:styleId="Oculto"><w:name w:val="Oculto"/><w:rPr><w:vanish/></w:rPr></w:style></w:styles>';
+  const foot = '<w:footnotes><w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:t>---</w:t></w:r></w:p></w:footnote><w:footnote w:id="1"><w:p><w:r><w:t>Nota al pie copiada.</w:t></w:r></w:p></w:footnote></w:footnotes>';
+  const d = C.parseDocx({ document: doc, styles, footnotes: foot });
+  assert.match(d.text, /Nota al pie copiada/);
+  assert.doesNotMatch(d.text, /---/);
+  assert.strictEqual((d.text.match(/Texto en cuadro/g) || []).length, 1, 'cuadro de texto una sola vez');
+  assert.doesNotMatch(d.text, /secreto/);
+  assert.ok(d.hidden.vanish > 0);
+  assert.strictEqual(d.blockQuotes.length, 1);
+  assert.strictEqual(d.text.slice(d.blockQuotes[0][0], d.blockQuotes[0][1]), long);
+  assert.strictEqual(d.parts.notes, 1);
+  assert.strictEqual(d.parts.textboxes, 1);
+});
+
+test('el texto en blanco entre palabras deja un espacio (no pega palabras)', () => {
+  const xml = '<w:p><w:r><w:t>uno</w:t></w:r><w:r><w:rPr><w:color w:val="FFFFFF"/></w:rPr><w:t>x</w:t></w:r><w:r><w:t>dos</w:t></w:r></w:p>';
+  assert.strictEqual(C.parseDocx(xml).text, 'uno dos');
+});
+
+test('detecta español, inglés, portugués y francés', () => {
+  assert.strictEqual(C.detectLang('A fotossíntese é o processo pelo qual as plantas não usam o solo para obter os nutrientes da luz.'), 'pt');
+  assert.strictEqual(C.detectLang('La photosynthèse est le processus par lequel les plantes utilisent la lumière pour produire du sucre dans les feuilles.'), 'fr');
+  assert.strictEqual(C.detectLang(F.FUENTE_WIKI), 'es');
+});
+
+test('cita APA 7: artículo con DOI y Wikipedia', () => {
+  const a = C.formatAPA({ authors: ['Yann LeCun', 'Yoshua Bengio', 'Geoffrey Hinton'], year: 2015, title: 'Deep learning', container: 'Nature', volume: 521, issue: 7553, pages: '436-444', doi: 'https://doi.org/10.1038/nature14539' }, 'en');
+  assert.strictEqual(a.text, 'LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521(7553), 436-444. https://doi.org/10.1038/nature14539');
+  assert.match(a.html, /<i>Nature, 521<\/i>\(7553\)/);
+  const w = C.formatAPA({ type: 'wikipedia', title: 'Fotosíntesis', url: 'https://es.wikipedia.org/?curid=1' }, 'es');
+  assert.strictEqual(w.text, 'Fotosíntesis. (s.f.). En Wikipedia. https://es.wikipedia.org/?curid=1');
+  assert.strictEqual(C.formatAPA({ authors: [{ given: 'María José', family: 'de la Cruz' }], year: 2020, title: 'T' }).text, 'de la Cruz, M. J. (2020). T.');
+});
+
+test('candidatas: frases de 7 palabras sin números ni paréntesis', () => {
+  const c = C.candidates('Según el informe (MINERD, 2020) los estudiantes de zonas rurales tienen menos acceso a internet que los de zonas urbanas del país. ' + F.FUENTE_WIKI);
+  assert.ok(c.length >= 4);
+  assert.ok(c.every((x) => !/[()\d]/.test(x.phrase)));
+  assert.ok(c.every((x) => x.phrase2 === null || x.phrase2 !== x.phrase));
+});
+
+test('modo grupo: detecta el par de trabajos copiados', () => {
+  const g = C.compareGroup([
+    { name: 'ana.docx', text: F.ORIGINAL + '\n' + F.COPIA },
+    { name: 'beto.docx', text: 'Trabajo distinto. ' + F.COPIA + ' Y algo más de texto propio sobre otra cosa.' },
+    { name: 'carla.docx', text: F.FUENTE_ARTICULO }
+  ]);
+  assert.ok(g[0].with.find((w) => w.j === 1).pct > 20);
+  assert.strictEqual(g[2].similarity, 0);
 });

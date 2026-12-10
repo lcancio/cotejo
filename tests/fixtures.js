@@ -31,4 +31,12 @@ García, M. (2019). Aprendizaje móvil en contextos rurales. Revista Dominicana 
 Pérez, L., & Santos, J. (2021). Deserción escolar en el Caribe: Un análisis longitudinal. Editorial Universitaria.
 Smith, J. (2020). Mobile learning in rural schools. Computers & Education, 150, 103-120. doi:10.1016/j.compedu.2020.103845.`;
 
-module.exports = { FUENTE_WIKI, FUENTE_ARTICULO, ORIGINAL, COPIA, COPIA_DISFRAZADA, PARAFRASIS, CITA, FRASE_COMUN, BIBLIO };
+// Párrafo que solo existe en el "texto completo" simulado de un artículo (no en su resumen)
+const TEXTO_COMPLETO = `La evaluación formativa se distingue de la sumativa porque ofrece retroalimentación oportuna durante el proceso de aprendizaje y no solo al final del curso.
+Los docentes que registran evidencias semanales logran ajustar sus estrategias con mayor rapidez que quienes dependen exclusivamente de los exámenes trimestrales.
+Este hallazgo coincide con estudios previos realizados en escuelas públicas de varios países latinoamericanos durante la última década.`;
+
+// Resumen de una revista de acceso abierto (DOAJ)
+const RESUMEN_DOAJ = `Las bibliotecas escolares comunitarias funcionan como espacios de encuentro donde las familias acceden a libros, talleres de lectura y conexión gratuita a internet en barrios con pocos recursos.`;
+
+module.exports = { TEXTO_COMPLETO, RESUMEN_DOAJ, FUENTE_WIKI, FUENTE_ARTICULO, ORIGINAL, COPIA, COPIA_DISFRAZADA, PARAFRASIS, CITA, FRASE_COMUN, BIBLIO };

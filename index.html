@@ -4,161 +4,382 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cotejo — verificador de originalidad</title>
+<meta name="author" content="Luis Miguel Cancio Cordero">
+<meta name="description" content="Verificador abierto y gratuito de originalidad para tesis, monográficos y artículos. Tu documento se analiza en tu navegador.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1d2bd8">
+<meta name="theme-color" content="#1f2bd9">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cotejo">
-<meta name="author" content="Luis Miguel Cancio Cordero">
-<meta name="description" content="Verificador abierto y gratuito de originalidad para tesis, monográficos y artículos. El documento se analiza en tu navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
 <style>
-/* VOICE: sobrio y confiable, como una constancia académica.
-   IDEA: un acta de cotejo: el documento a la izquierda, sus fuentes numeradas al margen.
-   PICTURE: la propia herramienta (zona para soltar el archivo) y luego el informe con el índice grande.
-   COLOUR and TYPE: blanco, tinta casi negra, ultramar como acento; serif del sistema para títulos, sans del sistema para texto (sin fuentes web: ahorra datos).
-   LAYOUT: una columna de trabajo; el informe en dos columnas desde 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mute:light-dark(#5b5a66,#a3a2b5);--line:light-dark(#e3e2ea,#262838);--card:light-dark(#f6f6fa,#151726);--acc:light-dark(#1d2bd8,#8c96ff);--ok:light-dark(#12784a,#58d39a);--warn:light-dark(#a35a00,#ffb35c);--bad:light-dark(#b3261e,#ff8a80)}
+/* VOICE: cálido y seguro, como un buen tutor; nada de tono policial.
+   IDEA: el cotejo de un manuscrito: tu página a un lado, hilos de color que la unen con sus fuentes.
+   PICTURE: una hoja que respira, con hilos que salen hacia artículos, Wikipedia y revistas; luego el "ADN" del documento.
+   COLOUR and TYPE: campo ultramar, papel blanco, coral para lo que falta citar; Instrument Serif para titulares, sans del sistema para leer.
+   LAYOUT: portada con la herramienta a la vista; informe en dos columnas (documento y panel de fuentes) que se apilan en móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b0d24);--ink:light-dark(#11143a,#eef0ff);--mute:light-dark(#5a5d7d,#a6a9cf);--line:light-dark(#e4e5f3,#262a5a);--paper:light-dark(#f5f6ff,#13163b);--card:light-dark(#fff,#171a45);
+--blue:light-dark(#1f2bd9,#151b9c);--blue2:light-dark(#4653ff,#8b94ff);--on-blue:#fff;--coral:#ff5d47;--amber:#f2b233;--mint:#19b98a;--lav:#8b7bff;
+--serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--r:18px;--sh:0 1px 2px light-dark(#11143a14,#0006),0 12px 32px light-dark(#11143a14,#0008)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
-button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mute{color:var(--mute)}.small{font-size:14px}code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .35em;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.2vw,44px)}h3{font-size:26px}
+a{color:var(--blue2)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.btn{font:600 16px/1 system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}.btn.ghost{background:transparent;border-color:currentColor}
+.btn.sm{min-height:38px;font-size:14px;padding:0 14px}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header.band{background:var(--acc);color:light-dark(#fff,#0d0e18);padding-block:clamp(22px,3vw,40px)}
-header h1{font-size:clamp(32px,5vw,48px);margin:0}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-#install{display:none;background:#fff;color:#1d2bd8;border-color:#fff}
-header p{margin:.4em 0 0;max-width:62ch;font-size:17px;opacity:.95}
+nav.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--blue) 92%,transparent);backdrop-filter:blur(10px);color:var(--on-blue)}
+nav.top .wrap{display:flex;align-items:center;gap:8px 18px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:28px/1 var(--serif);margin-right:auto}
+.logo svg{width:32px;height:32px}
+nav.top .links{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav.top .links a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;opacity:.85}
+nav.top .links a[aria-current=page],nav.top .links a:hover{opacity:1;background:#ffffff22}
+nav.top select{font:600 14px system-ui;background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:8px 10px;min-height:38px}
+nav.top select option{color:#11143a}
+#installBtn{background:#fff;color:var(--blue);border-color:#fff}
+@media(max-width:700px){nav.top{position:static}nav.top .wrap{padding-block:8px;gap:6px}.logo{font-size:24px}nav.top .links{order:3;width:100%;justify-content:space-between;flex-wrap:nowrap;gap:0}nav.top .links a{padding:8px 6px;font-size:13.5px;white-space:nowrap}nav.top select{padding:6px;min-height:34px}html{scroll-padding-top:12px}}
+@media(max-width:380px){nav.top .links a{font-size:12.5px;padding:8px 4px}}
 </style>
-<header class="band"><div class="wrap">
-  <div><h1>Cotejo</h1>
-  <p>Verificador abierto y gratuito de originalidad para tesis, monográficos y artículos. Tu documento se analiza dentro de tu navegador: a internet solo salen frases cortas de búsqueda.</p></div>
-  <button id="install" type="button">Instalar la app</button>
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#" aria-label="Cotejo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fff"/><path d="M332 170a120 120 0 1 0 0 172" fill="none" stroke="#1f2bd9" stroke-width="54" stroke-linecap="round"/><path d="M300 262l34 34 70-78" fill="none" stroke="#19b98a" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>Cotejo</a>
+  <div class="links">
+    <a href="#" data-nav="home" data-i="navAnalyze">Analizar</a>
+    <a href="#grupo" data-nav="grupo" data-i="navGroup">Modo docente</a>
+    <a href="#verificar" data-nav="verificar" data-i="navVerify">Verificar constancia</a>
+    <select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option><option value="pt">PT</option></select>
+  </div>
+  <button id="installBtn" class="btn sm hidden" type="button" data-i="install">Instalar app</button>
+</div></nav>
+
+<style>
+.hero{background:var(--blue);color:var(--on-blue);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,#0000)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(36px,6vw,84px) clamp(48px,7vw,96px)}
+.hero h1{font-size:clamp(46px,7vw,92px);margin-bottom:.2em}
+.hero h1 em{font-style:italic;color:#ffd2ca}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);max-width:34ch;opacity:.95;margin:0 0 24px}
+.trust{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.trust li{display:flex;align-items:center;gap:8px;background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.trust svg{width:16px;height:16px;flex:none}
+.stage{position:relative;min-height:440px}
+.stage svg.threads{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.threads path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:6 9;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.sheet{position:absolute;left:0;top:6%;width:min(78%,380px);bottom:6%;background:#fff;color:#11143a;border-radius:20px;box-shadow:0 30px 60px #0a0e5a55,0 2px 0 #fff inset;padding:26px 24px;display:flex;flex-direction:column;gap:10px;transform:rotate(-2deg);transition:transform .25s,box-shadow .25s;cursor:pointer;outline-offset:6px}
+.sheet:hover,.sheet.over{transform:rotate(0) scale(1.015);box-shadow:0 36px 80px #0a0e5a77}
+.sheet .ln{height:9px;border-radius:9px;background:#e8e9f6}
+.sheet .ln.h{background:#ffd9d2;box-shadow:inset 0 0 0 2px #ff5d47}.sheet .ln.c{background:#fbe8bd}.sheet .ln.p{background:#e4e0ff}
+.sheet .cta{margin-top:auto;text-align:center;display:grid;gap:10px;justify-items:center;padding-top:16px}
+.sheet .cta b{font:30px/1.05 var(--serif)}
+.sheet .cta .mute{color:#5a5d7d;font-size:14px}
+.sheet .fileok{font-weight:700;color:#0f8a65;overflow-wrap:anywhere}
+.chip-src{position:absolute;right:0;display:flex;align-items:center;gap:10px;background:#ffffff;color:#11143a;border-radius:14px;padding:10px 14px;box-shadow:0 12px 28px #0a0e5a44;font-weight:700;font-size:14px;max-width:44%}
+.chip-src i{width:12px;height:12px;border-radius:4px;flex:none}
+.chip-src small{display:block;font-weight:500;color:#5a5d7d}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{min-height:400px}}
+@media(max-width:520px){.chip-src{display:none}.sheet{width:100%;transform:none}.stage svg.threads{display:none}.stage{min-height:360px}}
+</style>
+<header class="hero" id="v-home-hero"><div class="wrap">
+  <div>
+    <h1 data-i="heroTitle" data-html>Tu trabajo, <em>verificado</em>.</h1>
+    <p class="lead" data-i="heroLead">Descubre si tu tesis o artículo coincide con otras fuentes, corrige antes de entregar y obtén una constancia. Gratis, sin registro.</p>
+    <ul class="trust">
+      <li><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="#8cf0c0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span data-i="t1">Gratis para siempre</span></li>
+      <li><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="#8cf0c0"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="#8cf0c0" stroke-width="2" fill="none"/></svg><span data-i="t2">Tu archivo no sale de tu equipo</span></li>
+      <li><svg viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6" stroke="#8cf0c0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span data-i="t3">Funciona con pocos datos</span></li>
+      <li><svg viewBox="0 0 16 16"><path d="M5 4L1 8l4 4M11 4l4 4-4 4" stroke="#8cf0c0" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span data-i="t4">Código abierto</span></li>
+    </ul>
+  </div>
+  <div class="stage">
+    <svg class="threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M62 34 C 78 34, 80 14, 96 14" stroke="#ff9d8f" vector-effect="non-scaling-stroke"/>
+      <path d="M62 50 C 80 50, 82 50, 96 50" stroke="#ffd37a" vector-effect="non-scaling-stroke"/>
+      <path d="M62 66 C 78 66, 80 86, 96 86" stroke="#b9b0ff" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="sheet" id="drop" tabindex="0" role="button" aria-describedby="dropHint">
+      <div class="ln" style="width:52%;height:14px;background:#11143a"></div>
+      <div class="ln"></div><div class="ln h" style="width:92%"></div><div class="ln h" style="width:70%"></div><div class="ln"></div>
+      <div class="ln c" style="width:86%"></div><div class="ln"></div><div class="ln p" style="width:78%"></div><div class="ln" style="width:60%"></div>
+      <div class="cta">
+        <b data-i="dropTitle">Suelta aquí tu tesis</b>
+        <span class="mute" id="dropHint" data-i="dropHint">Word, PDF o texto · hasta 300 páginas</span>
+        <span class="fileok" id="fileName" aria-live="polite"></span>
+        <span class="btn blue sm" data-i="chooseFile">Elegir archivo</span>
+      </div>
+      <input id="file" type="file" accept=".docx,.pdf,.txt" hidden>
+    </div>
+    <div class="chip-src" style="top:6%"><i style="background:#ff5d47"></i><span><span data-i="srcA">Artículos científicos</span><small data-i="srcAs">texto completo y resúmenes</small></span></div>
+    <div class="chip-src" style="top:42%"><i style="background:#f2b233"></i><span>Wikipedia<small data-i="srcWs">en tu idioma</small></span></div>
+    <div class="chip-src" style="bottom:6%"><i style="background:#8b7bff"></i><span><span data-i="srcD">Revistas abiertas</span><small>DOAJ</small></span></div>
+  </div>
 </div></header>
 
 <style>
-#work{display:grid;gap:20px}
-.drop{border:2px dashed var(--acc);border-radius:16px;padding:clamp(24px,5vw,48px);text-align:center;background:var(--card);cursor:pointer;transition:background .2s}
-.drop.over{background:light-dark(#e8eaff,#1c2050)}
-.drop strong{font-size:20px;display:block;margin-bottom:4px}
-.file-ok{font-weight:600;color:var(--ok)}
-details.box{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-details.box summary{cursor:pointer;font-weight:600;min-height:28px}
-textarea{width:100%;min-height:160px;font:16px/1.5 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:12px 16px}
-legend{font-weight:600;padding:0 6px}
-label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
-label.ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
-.run{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:12px}
-.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-#log{font-size:14px;margin-top:6px}
-.note{font-size:14px;color:var(--mute);max-width:75ch}
+.panel{padding-block:clamp(28px,4vw,48px)}
+.setup{display:grid;gap:18px;background:var(--paper);border-radius:24px;padding:clamp(18px,3vw,32px);margin-top:-44px;position:relative;z-index:2;box-shadow:var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.lbl{font-weight:700;font-size:14px;color:var(--mute);min-width:84px}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:9px 16px;border-radius:999px;font-weight:600;font-size:15px}
+.seg small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.seg input:checked+span{background:var(--blue);color:#fff}.seg input:checked+span small{color:#ffffffcc}
+.seg input:focus-visible+span{outline:3px solid var(--blue2)}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px 8px 10px;font-weight:600;font-size:15px}
+.tog input{appearance:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;margin:0}
+.tog input:checked{background:var(--mint);border-color:var(--mint)}
+.tog input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+details.more summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card);border:1.5px solid var(--line)}
+details.more[open] summary::before{content:"−"}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.box h4{margin:0 0 8px;font-size:15px}
+.box label.ck{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.box input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--blue);flex:none}
+input[type=text],input[type=password],textarea,select.inp{width:100%;font:16px/1.4 inherit;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.go .btn.pri{min-height:56px;font-size:18px;padding:0 30px}
+.note{font-size:14px;color:var(--mute);max-width:70ch;margin:0}
 </style>
-<main class="band"><div class="wrap" id="work">
-  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Elegir documento">
-    <strong>Suelta aquí tu tesis o artículo</strong>
-    <span class="mute">o toca para elegirlo · Word (.docx), PDF con texto o .txt</span>
-    <div id="fileName" class="file-ok" aria-live="polite"></div>
-    <input id="file" type="file" accept=".docx,.pdf,.txt" hidden>
-  </div>
-
-  <details class="box"><summary>No tengo archivo: pegar el texto</summary>
-    <textarea id="paste" placeholder="Pega aquí el texto completo, incluida la bibliografía."></textarea>
-  </details>
-
-  <div class="opts">
-    <fieldset><legend>Profundidad</legend>
-      <label class="ck"><input type="radio" name="depth" value="rapido"> <span>Rápida<br><span class="small mute">10 consultas · ideal con datos móviles</span></span></label>
-      <label class="ck"><input type="radio" name="depth" value="normal" checked> <span>Normal<br><span class="small mute">25 consultas</span></span></label>
-      <label class="ck"><input type="radio" name="depth" value="profundo"> <span>Profunda<br><span class="small mute">50 consultas · usa más datos</span></span></label>
-    </fieldset>
-    <fieldset><legend>Fuentes</legend>
-      <label class="ck"><input type="checkbox" id="srcOA" checked> <span>Artículos científicos<br><span class="small mute">OpenAlex: catálogo abierto mundial</span></span></label>
-      <label class="ck"><input type="checkbox" id="srcWP" checked> <span>Wikipedia<br><span class="small mute">en el idioma del documento</span></span></label>
-      <label class="ck"><input type="checkbox" id="srcCR" checked> <span>Verificar referencias<br><span class="small mute">Crossref: detecta citas que no existen</span></span></label>
-    </fieldset>
-    <fieldset><legend>Filtros</legend>
-      <label class="ck"><input type="checkbox" id="exQ" checked> <span>Excluir citas entre comillas</span></label>
-      <label class="ck"><input type="checkbox" id="exB" checked> <span>Excluir la bibliografía</span></label>
-      <label class="ck"><span>Coincidencia mínima: <select id="minRun"><option>6</option><option selected>8</option><option>12</option><option>20</option></select> palabras seguidas</span></label>
-    </fieldset>
-  </div>
-
-  <details class="box"><summary>Comparar con otros trabajos (opcional)</summary>
-    <p class="note">Agrega tesis anteriores, trabajos de compañeros o borradores. Se comparan en tu equipo, sin subir nada.</p>
-    <input id="others" type="file" accept=".docx,.pdf,.txt" multiple>
-    <div id="othersList" class="small mute"></div>
-  </details>
-
-  <div>
-    <div class="run">
-      <button id="go" class="pri" disabled>Analizar originalidad</button>
-      <span id="data" class="small mute"></span>
+<section class="panel" id="v-home-setup"><div class="wrap">
+  <div class="setup">
+    <details class="more" id="pasteBox"><summary data-i="pasteSum">No tengo archivo: pegar el texto</summary>
+      <textarea id="paste" data-ph="pastePh" placeholder="Pega aquí el texto completo, incluida la bibliografía." style="margin-top:12px"></textarea>
+    </details>
+    <div class="row">
+      <span class="lbl" data-i="depth">Profundidad</span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="depth" value="rapido"><span data-i="dFast" data-html>Rápida<small>pocos datos</small></span></label>
+        <label><input type="radio" name="depth" value="normal" checked><span data-i="dNormal" data-html>Normal<small>recomendada</small></span></label>
+        <label><input type="radio" name="depth" value="profundo"><span data-i="dDeep" data-html>Profunda<small>tesis completas</small></span></label>
+      </div>
     </div>
-    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
-    <div id="log" class="mute" aria-live="polite"></div>
+    <div class="row">
+      <span class="lbl" data-i="sources">Fuentes</span>
+      <label class="tog"><input type="checkbox" id="srcOA" checked><span data-i="srcA">Artículos científicos</span></label>
+      <label class="tog"><input type="checkbox" id="srcWP" checked><span>Wikipedia</span></label>
+      <label class="tog"><input type="checkbox" id="srcDJ" checked><span data-i="srcD">Revistas abiertas</span></label>
+      <label class="tog"><input type="checkbox" id="srcCR" checked><span data-i="srcR">Verificar referencias</span></label>
+    </div>
+    <details class="more"><summary data-i="moreSum">Más ajustes</summary>
+      <div class="more-grid">
+        <div class="box"><h4 data-i="filters">Filtros</h4>
+          <label class="ck"><input type="checkbox" id="exQ" checked><span data-i="exQ">Excluir citas entre comillas y en bloque</span></label>
+          <label class="ck"><input type="checkbox" id="exB" checked><span data-i="exB">Excluir la bibliografía</span></label>
+          <label class="ck"><span><span data-i="minRun">Coincidencia mínima</span> <select id="minRun" class="inp" style="width:auto;display:inline-block;padding:6px 8px"><option>6</option><option selected>8</option><option>12</option><option>20</option></select> <span data-i="words">palabras</span></span></label>
+        </div>
+        <div class="box"><h4 data-i="othersT">Comparar con otros trabajos</h4>
+          <p class="note" data-i="othersD" style="margin-bottom:8px">Tesis anteriores, borradores o trabajos de compañeros. Se comparan en tu equipo.</p>
+          <input id="others" type="file" accept=".docx,.pdf,.txt" multiple>
+          <div id="othersList" class="small mute"></div>
+        </div>
+        <div class="box"><h4 data-i="keyT">Clave gratuita de OpenAlex (opcional)</h4>
+          <p class="note" data-i="keyD" style="margin-bottom:8px">Sin clave, todas las personas de tu red comparten unas 100 búsquedas de artículos al día. Con tu clave gratuita tienes unas 1000.</p>
+          <input id="oaKey" type="password" autocomplete="off" data-ph="keyPh" placeholder="Pega tu clave aquí">
+          <a class="small" href="https://openalex.org/settings/api" target="_blank" rel="noopener" data-i="keyGet">Obtener mi clave gratis</a>
+        </div>
+      </div>
+    </details>
+    <div class="go">
+      <button id="go" class="btn pri" disabled data-i="analyze">Analizar originalidad</button>
+      <p class="note" data-i="disclaimer">El índice de similitud no es un veredicto de plagio. Una coincidencia bien citada es legítima.</p>
+    </div>
   </div>
-  <p class="note">El índice de similitud no es un veredicto de plagio. Una coincidencia bien citada es legítima. Revisa cada fragmento marcado antes de sacar conclusiones.</p>
-</div></main>
+</div></section>
 
 <style>
-#report{display:none;border-top:1px solid var(--line)}
-.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-@media(min-width:900px){.top{grid-template-columns:300px minmax(0,1fr)}}
-.score{border-radius:16px;padding:20px;background:var(--card);border:1px solid var(--line)}
-.score .big{font:700 clamp(56px,9vw,84px)/1 "Iowan Old Style",Palatino,Georgia,serif}
-.lvl{display:inline-block;font-weight:700;margin-top:6px}
-.lvl.ok{color:var(--ok)}.lvl.warn{color:var(--warn)}.lvl.bad{color:var(--bad)}
-.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:14px;margin-top:12px}
-.kv b{text-align:right;font-variant-numeric:tabular-nums}
-.alerts{display:grid;gap:10px}
-.alert{border-radius:12px;padding:12px 16px;border:1px solid var(--line);border-left-width:6px}
-.alert.bad{border-left-color:var(--bad)}.alert.warn{border-left-color:var(--warn)}.alert.ok{border-left-color:var(--ok)}
-.alert b{display:block}
-.srcs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.srcs li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
-.srcs .n{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;background:hsl(var(--h) 90% 84%);color:#14110f}
-.srcs .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.srcs a{color:var(--acc)}
-.doc{white-space:pre-wrap;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font:16px/1.7 "Iowan Old Style",Palatino,Georgia,serif}
-mark{background:hsl(var(--h) 90% 84%);color:#14110f;border-radius:3px;padding:0 1px}
-mark sup{font:700 10px system-ui;margin-left:2px}
-.para{text-decoration:underline dashed hsl(var(--h) 70% 45%) 2px;text-underline-offset:4px;background:none;color:inherit}
-:root[data-theme=dark] mark:not(.para){background:hsl(var(--h) 55% 72%)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.tag{font-weight:700;white-space:nowrap}.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}
-.cert{border:2px solid var(--acc);border-radius:16px;padding:20px}
-.cert dl{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:6px 16px;margin:0}
-.cert dt{color:var(--mute);font-size:14px}.cert dd{margin:0}
-@media(max-width:600px){.cert dl{grid-template-columns:minmax(0,1fr);gap:2px}.cert dd{margin-bottom:8px}.cert{padding:16px}}
-.actions{display:flex;flex-wrap:wrap;gap:10px}
-section.part{margin-top:28px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
-@media print{main,header,.actions{display:none!important}#report{display:block!important;border:0}.doc{max-height:none;overflow:visible}body{background:#fff;color:#000}}
+#progress{padding-block:8px 40px}
+.prog{background:var(--paper);border-radius:24px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}
+.prog h3{margin:0}
+.dna{display:flex;gap:2px;height:64px;align-items:stretch;border-radius:12px;overflow:hidden;background:var(--line)}
+.dna i{flex:1 1 0;background:var(--card);transition:background .35s,transform .35s;transform-origin:bottom}
+.dna i.q{background:var(--blue2);animation:pulse 1s ease-in-out infinite alternate}
+.dna i.ok{background:var(--mint);opacity:.55}
+@keyframes pulse{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.steps li b{font-size:15px}.steps li span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.steps li.run{border-color:var(--blue2)}.steps li.done{border-color:var(--mint)}
+.steps li.done b::after{content:" ✓";color:var(--mint)}
+.found{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.found span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
-<section id="report" class="band" aria-live="polite"><div class="wrap" id="reportInner"></div></section>
+<section id="progress" class="hidden"><div class="wrap"><div class="prog">
+  <div class="row" style="justify-content:space-between"><h3 id="progTitle" data-i="progTitle">Analizando tu documento…</h3><span id="data" class="small mute"></span></div>
+  <div class="dna" id="progDna" aria-hidden="true"></div>
+  <ul class="steps" id="steps"></ul>
+  <div class="found" id="found" aria-live="polite"></div>
+  <p id="log" class="small mute" aria-live="polite" style="margin:0"></p>
+</div></div></section>
 
-<style>footer{border-top:1px solid var(--line)}footer p{max-width:80ch}</style>
-<footer class="band small mute"><div class="wrap">
-  <p><b>Qué revisa esta versión:</b> coincidencias textuales con resúmenes de artículos científicos (OpenAlex), Wikipedia y los trabajos que agregues; posible paráfrasis; referencias que no existen; y trucos para engañar verificadores (letras de otros alfabetos, caracteres invisibles, texto oculto o en blanco en Word).</p>
-  <p><b>Qué no revisa todavía:</b> textos completos de revistas de pago, tesis de repositorios que no están en OpenAlex, páginas web en general, PDF escaneados (sin texto) ni traducciones de otro idioma.</p>
-  <p>Cotejo · creado por <b>Luis Miguel Cancio Cordero</b> · República Dominicana · código abierto (licencia AGPL-3.0) · versión <span id="ver"></span></p>
+<style>
+.feat{padding-block:clamp(36px,6vw,80px)}
+.feat .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px;margin-top:24px}
+.feat .it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.feat .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--paper)}
+.feat .ic svg{width:24px;height:24px}
+.feat b{display:block;font-size:17px;margin-bottom:2px}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+.hist{margin-top:40px}
+.hist ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 14px}
+.hist .pc{font:28px/1 var(--serif);font-variant-numeric:tabular-nums}
+</style>
+<section class="feat" id="v-home-feat"><div class="wrap">
+  <h2 data-i="featTitle">Más que un porcentaje: te ayuda a corregir</h2>
+  <div class="grid" id="featGrid"></div>
+  <div class="hist hidden" id="hist"><h3 data-i="histTitle">Tus análisis recientes</h3><p class="note" data-i="histNote">Guardados solo en este navegador.</p><ul id="histList"></ul></div>
+</div></section>
+
+<style>
+#report{padding-block:clamp(24px,4vw,48px) 60px}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--paper);border-radius:28px;padding:clamp(20px,3.5vw,44px)}
+.dial{position:relative;width:clamp(200px,24vw,260px);aspect-ratio:1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .big{font:clamp(56px,7vw,80px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.dial .big small{font-size:.45em}
+.dial .cap{font-size:13px;color:var(--mute);font-weight:600}
+.verdict{font:clamp(24px,2.8vw,34px)/1.15 var(--serif);margin:0 0 16px;text-wrap:balance}
+.verdict em{font-style:italic;color:var(--coral)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.pills li{background:var(--card);border-radius:14px;padding:10px 14px;display:grid;gap:2px;min-width:120px}
+.pills b{font:28px/1 var(--serif);font-variant-numeric:tabular-nums}
+.pills span{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.pills i{width:10px;height:10px;border-radius:3px;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:720px){.sum{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.pills,.acts{justify-content:center}}
+.strip{margin:28px 0 8px}
+.strip .bar{display:flex;height:44px;border-radius:12px;overflow:hidden;gap:1px;background:var(--line);cursor:pointer}
+.strip .bar i{flex:1 1 0;min-width:2px;background:color-mix(in srgb,var(--mint) 55%,var(--card))}
+.strip .bar i.ex{background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px}
+.alerts{display:grid;gap:10px;margin-top:24px}
+.alert{border-radius:16px;padding:14px 18px;background:var(--paper);display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.alert .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.alert.bad .dot{background:var(--coral)}.alert.warn .dot{background:var(--amber);color:#11143a}.alert.ok .dot{background:var(--mint)}
+.alert b{display:block}.alert span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.doc{white-space:pre-wrap;font:17px/1.75 var(--serif);font-family:Georgia,"Iowan Old Style",serif;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);max-height:78vh;overflow:auto}
+.doc mark{background:hsl(var(--h) 92% 86%);color:#11143a;border-radius:4px;padding:1px 0;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.doc mark.cited{background:hsl(var(--h) 80% 92%);box-shadow:inset 0 -2px 0 var(--amber)}
+.doc mark.para{background:transparent;color:inherit;text-decoration:underline wavy hsl(var(--h) 70% 50%) 1.5px;text-underline-offset:5px}
+.doc mark.sel{outline:3px solid var(--blue2);outline-offset:1px}
+.doc sup{font:700 10px system-ui;margin-left:2px;vertical-align:super}
+:root[data-theme=dark] .doc mark:not(.para){filter:saturate(.9) brightness(.92)}
+.side{position:sticky;top:84px;display:grid;gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.card h3{font-size:24px}
+.srcs{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height:56vh;overflow:auto}
+.srcs li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border-radius:14px;background:var(--paper);cursor:pointer}
+.srcs li.off{opacity:.45}
+.srcs .n{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:hsl(var(--h) 92% 82%);color:#11143a}
+.srcs .t{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.srcs .m{font-size:13px;color:var(--mute)}
+.srcs .p{font:24px/1 var(--serif);font-variant-numeric:tabular-nums;text-align:right}
+.srcs .meter{height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}.srcs .meter i{display:block;height:100%;background:hsl(var(--h) 75% 55%)}
+.cmp{display:grid;gap:12px}
+.cmp .q{border-radius:14px;padding:12px 14px;font:16px/1.6 Georgia,serif}
+.cmp .q.mine{background:var(--paper)}.cmp .q.theirs{background:color-mix(in srgb,hsl(var(--h) 90% 85%) 40%,var(--card));border:1.5px dashed hsl(var(--h) 60% 60%)}
+.cmp .q mark{background:hsl(var(--h) 92% 80%);color:#11143a;border-radius:3px}
+.cmp .lbl2{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--mute)}
+.fix{background:color-mix(in srgb,var(--mint) 12%,var(--card));border-radius:14px;padding:12px 14px;font-size:15px}
+.fix b{display:block;margin-bottom:4px}
+.apa{font-size:14px;background:var(--paper);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+@media(max-width:960px){.side{position:static}.side .card:not(#cmpCard){max-height:none}#cmpCard{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:78vh;overflow:auto;border-radius:22px 22px 0 0;box-shadow:0 -20px 50px #0005}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{font-weight:700;white-space:nowrap;border-radius:999px;padding:3px 10px;font-size:13px}
+.tag.ok{background:color-mix(in srgb,var(--mint) 18%,transparent);color:light-dark(#0b7a59,#6fe3bd)}
+.tag.bad{background:color-mix(in srgb,var(--coral) 18%,transparent);color:light-dark(#c4321f,#ff9d8f)}
+.tag.warn{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#8a5d00,#ffd37a)}
+.sec{margin-top:40px}
+.cert{position:relative;border-radius:24px;padding:clamp(20px,3vw,36px);background:var(--card);border:2px solid var(--blue2);overflow:hidden}
+.cert .seal{position:absolute;right:-30px;top:-30px;width:170px;height:170px;opacity:.12}
+.cert dl{display:grid;grid-template-columns:minmax(140px,auto) minmax(0,1fr);gap:8px 18px;margin:16px 0}
+.cert dt{color:var(--mute);font-size:14px}.cert dd{margin:0}
+@media(max-width:600px){.cert dl{grid-template-columns:minmax(0,1fr);gap:2px}.cert dd{margin-bottom:10px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0}}
+@media print{nav,.hero,#v-home-setup,#v-home-feat,#progress,.acts,.side .card:not(#srcCard),footer,#cmpCard{display:none!important}body{background:#fff;color:#000}.doc{max-height:none;overflow:visible;border:0}.two{grid-template-columns:1fr}}
+</style>
+<section id="report" class="hidden"><div class="wrap" id="reportInner"></div></section>
+
+<style>
+.view{padding-block:clamp(36px,5vw,64px) 60px}
+.view .intro{max-width:62ch}
+.dropzone{border:2.5px dashed var(--blue2);border-radius:22px;padding:clamp(24px,5vw,48px);text-align:center;background:var(--paper);cursor:pointer;display:grid;gap:8px;justify-items:center}
+.dropzone.over{background:color-mix(in srgb,var(--blue2) 14%,var(--paper))}
+.dropzone b{font:30px/1.1 var(--serif)}
+.matrix{overflow:auto;margin-top:20px}
+.matrix table{border-collapse:separate;border-spacing:3px;font-size:13px;width:auto}
+.matrix td,.matrix th{border:0;padding:0}
+.matrix th{font-weight:600;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 6px;text-align:right}
+.matrix thead th{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:120px}
+.matrix td button{width:44px;height:44px;border:0;border-radius:8px;font:600 12px system-ui;cursor:pointer;color:#11143a}
+.verify-out{margin-top:18px;border-radius:18px;padding:18px 20px;font-size:18px}
+.verify-out.ok{background:color-mix(in srgb,var(--mint) 18%,var(--card))}.verify-out.bad{background:color-mix(in srgb,var(--coral) 16%,var(--card))}
+</style>
+<section id="v-grupo" class="view hidden"><div class="wrap">
+  <div class="intro"><h2 data-i="gTitle">Modo docente: compara un grupo de trabajos</h2>
+  <p class="mute" data-i="gLead">Sube los trabajos de tu clase y Cotejo te muestra qué pares se parecen entre sí. Todo ocurre en tu equipo: los archivos no se suben a ningún lugar.</p></div>
+  <label class="dropzone" id="gDrop"><b data-i="gDrop">Suelta aquí varios trabajos</b><span class="mute" data-i="dropHint">Word, PDF o texto</span><input id="gFiles" type="file" accept=".docx,.pdf,.txt" multiple hidden></label>
+  <p id="gLog" class="small mute" aria-live="polite"></p>
+  <div id="gOut"></div>
+</div></section>
+
+<section id="v-verificar" class="view hidden"><div class="wrap" style="max-width:820px">
+  <h2 data-i="vTitle">Verificar una constancia</h2>
+  <p class="mute" data-i="vLead">Comprueba que el archivo entregado es exactamente el mismo que se analizó. Basta con comparar su huella digital con la de la constancia.</p>
+  <label for="vHash" class="small" style="font-weight:700" data-i="vHashL">Huella del documento que aparece en la constancia</label>
+  <input id="vHash" type="text" class="mono" placeholder="ca04d8f6…" autocomplete="off" style="margin:6px 0 16px">
+  <label class="dropzone" id="vDrop"><b data-i="vDrop">Suelta aquí el archivo entregado</b><span class="mute" data-i="vDropHint">Se calcula en tu equipo, sin subirlo</span><input id="vFile" type="file" hidden></label>
+  <div id="vOut"></div>
+</div></section>
+
+<style>
+footer{background:var(--paper);margin-top:20px}
+footer .wrap{padding-block:36px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+footer p{margin:0 0 10px;font-size:14px;color:var(--mute);max-width:70ch}
+footer b{color:var(--ink)}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="wrap">
+  <div>
+    <p><b data-i="fCan">Qué revisa:</b> <span data-i="fCanD">coincidencias con artículos científicos (texto completo y resúmenes en OpenAlex), revistas de acceso abierto (DOAJ), Wikipedia y los trabajos que agregues; paráfrasis cercanas; referencias inexistentes; citas en el texto; y trucos para burlar verificadores.</span></p>
+    <p><b data-i="fCant">Qué no revisa todavía:</b> <span data-i="fCantD">revistas de pago, páginas web en general, PDF escaneados, traducciones y textos escritos por IA (ningún detector actual es confiable para acusar a un estudiante).</span></p>
+  </div>
+  <div>
+    <p><b>Cotejo</b> · <span data-i="fBy">creado por</span> <b>Luis Miguel Cancio Cordero</b> · República Dominicana</p>
+    <p><span data-i="fOpen">Código abierto, licencia AGPL-3.0</span> · <a href="https://github.com/lcancio/cotejo" target="_blank" rel="noopener">GitHub</a> · v<span id="ver"></span></p>
+  </div>
 </div></footer>
 
 <script src="engine.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

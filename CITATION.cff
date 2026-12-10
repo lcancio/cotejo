@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Si usas Cotejo en una investigación o institución, cítalo así."
 title: "Cotejo: verificador abierto de originalidad académica"
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-09
 license: AGPL-3.0-only
 repository-code: "https://github.com/lcancio/cotejo"
