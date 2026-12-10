@@ -19,10 +19,11 @@
     oa: 'https://api.openalex.org/works',
     doaj: 'https://doaj.org/api/search/articles/',
     wiki: (l) => `https://${l}.wikipedia.org/w/api.php`,
-    cr: 'https://api.crossref.org/works'
+    cr: 'https://api.crossref.org/works',
+    dc: 'https://api.datacite.org/dois'
   };
   // frases a buscar, tope de consultas a OpenAlex, páginas de Wikipedia, referencias
-  const DEPTH = { rapido: { phr: 24, oaMax: 14, wiki: 5, refs: 15 }, normal: { phr: 64, oaMax: 40, wiki: 10, refs: 40 }, profundo: { phr: 160, oaMax: 100, wiki: 18, refs: 80 } };
+  const DEPTH = { rapido: { phr: 24, oaMax: 14, wiki: 5, refs: 20 }, normal: { phr: 64, oaMax: 40, wiki: 10, refs: 60 }, profundo: { phr: 160, oaMax: 100, wiki: 18, refs: 120 } };
   const HUES = [8, 222, 38, 262, 160, 330, 195, 90, 290, 120];
   const hue = (n) => HUES[(n - 1) % HUES.length];
   const S = { file: null, others: [], bytes: 0, calls: 0, oaLeft: null, oaBlocked: false, failed: 0, last: null, excluded: new Set(), phase: '' };
@@ -391,23 +392,40 @@
   }
   async function verifyRefs(refs) {
     const out = [];
+    let silent = 0;
     for (const r of refs) {
+      if (silent >= 3) { out.push({ ...r, status: 'noresp', foundDoi: null }); continue; }
       let status = 'nf', found = null, answered = false;
       if (r.doi) {
         const j = await crGet(`${API.cr}/${encodeURIComponent(r.doi)}`);
         if (j) answered = true;
-        if (j?.message) { found = j.message; status = !r.title || C.titleSim(r.title, (found.title || [])[0] || '') >= 0.5 ? 'ok' : 'mismatch'; }
-        else if (j?.__404) status = 'baddoi';
+        if (j?.message) {
+          found = j.message;
+          const titles = [...(found.title || []), ...(found['original-title'] || []), ...(found['short-title'] || []), ...(found.subtitle || [])];
+          const sameTitle = !r.title || titles.some((x) => C.titleSim(r.title, x) >= 0.5);
+          const fam = (found.author || [])[0]?.family || '';
+          const yr = ((found.issued || found.published || {})['date-parts'] || [[]])[0][0];
+          const sameAuthor = fam && C.titleSim(r.raw.split(',')[0], fam) >= 0.99;
+          const sameYear = yr && new RegExp('\\b(' + (yr - 1) + '|' + yr + '|' + (yr + 1) + ')\\b').test(r.raw);
+          status = sameTitle ? 'ok' : sameAuthor && sameYear ? 'titlediff' : 'mismatch';
+        } else if (j?.__404) {
+          // DOI de DataCite (Zenodo, repositorios, datos): no están en Crossref
+          const d = await getJSON(`${API.dc}/${encodeURIComponent(r.doi)}`, 'cr');
+          const titles = (d?.data?.attributes?.titles || []).map((x) => x.title);
+          if (titles.length) { found = { DOI: r.doi }; status = !r.title || titles.some((x) => C.titleSim(r.title, x) >= 0.5) ? 'ok' : 'titlediff'; }
+          else status = d?.__404 ? 'baddoi' : 'noresp';
+        }
         await sleep(250);
       }
-      if (!found && r.title) {
+      if (!found && r.title && status !== 'noresp' && (answered || !r.doi)) {
         const j = await crGet(`${API.cr}?rows=1&select=DOI,title&query.bibliographic=${encodeURIComponent(r.raw.slice(0, 300))}`);
         if (j) answered = true;
         const it = j?.message?.items?.[0];
         if (it && C.titleSim(r.title, (it.title || [])[0]) >= 0.6) { found = it; if (status !== 'baddoi') status = 'ok'; }
         await sleep(250);
       }
-      if (!answered) status = 'noresp';
+      if (!answered && status === 'nf') status = 'noresp';
+      silent = answered ? 0 : silent + 1;
       stepCount('cr', status === 'ok' ? 1 : 0);
       out.push({ ...r, status, foundDoi: found?.DOI || null });
     }
@@ -500,7 +518,7 @@
     const dateStr = L.meta.date.toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-DO', { dateStyle: 'long', timeStyle: 'short' });
     const verifyUrl = location.origin + location.pathname + '?h=' + doc.hash + '#verificar';
     const refRows = L.refs.map((r) => {
-      const [k, ti] = { ok: ['ok', t('rOk')], mismatch: ['bad', t('rMis')], baddoi: ['bad', t('rBad')], nf: ['warn', t('rNf')], noresp: ['warn', t('rNo')] }[r.status];
+      const [k, ti] = { ok: ['ok', t('rOk')], mismatch: ['bad', t('rMis')], baddoi: ['bad', t('rBad')], nf: ['warn', t('rNf')], noresp: ['warn', t('rNo')], titlediff: ['warn', t('rTitle')] }[r.status];
       return `<tr><td>${esc(r.raw)}</td><td><span class="tag ${k}">${ti}</span>${r.foundDoi ? `<br><a class="small" href="https://doi.org/${esc(r.foundDoi)}" target="_blank" rel="noopener">${esc(r.foundDoi)}</a>` : ''}</td></tr>`;
     }).join('');
     const cit = Math.round((rep.similarity - rep.uncitedSimilarity) * 10) / 10;

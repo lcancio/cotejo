@@ -12,7 +12,7 @@
   else root.Cotejo = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '0.2.2';
+  const VERSION = '0.2.3';
   const AUTHOR = 'Luis Miguel Cancio Cordero';
 
   // ---------- Palabras vacías (sin tildes, porque normalizamos) ----------

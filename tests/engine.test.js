@@ -69,7 +69,7 @@ test('la bibliografía se excluye del cálculo', () => {
 
 test('extrae referencias, DOI y títulos', () => {
   const refs = C.extractReferences(F.ORIGINAL + '\n' + F.COPIA + '\n' + F.COPIA + '\n' + F.BIBLIO);
-  assert.strictEqual(refs.length, 3);
+  assert.strictEqual(refs.length, 5);
   assert.strictEqual(refs[0].doi, '10.1234/rde.2019.0045');
   assert.strictEqual(refs[0].title, 'Aprendizaje móvil en contextos rurales');
   assert.strictEqual(refs[2].doi, '10.1016/j.compedu.2020.103845');

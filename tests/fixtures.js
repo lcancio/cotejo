@@ -29,7 +29,9 @@ const FRASE_COMUN = `De acuerdo con los resultados obtenidos en el presente estu
 const BIBLIO = `Referencias
 García, M. (2019). Aprendizaje móvil en contextos rurales. Revista Dominicana de Educación, 12(2), 45-60. https://doi.org/10.1234/rde.2019.0045
 Pérez, L., & Santos, J. (2021). Deserción escolar en el Caribe: Un análisis longitudinal. Editorial Universitaria.
-Smith, J. (2020). Mobile learning in rural schools. Computers & Education, 150, 103-120. doi:10.1016/j.compedu.2020.103845.`;
+Smith, J. (2020). Mobile learning in rural schools. Computers & Education, 150, 103-120. doi:10.1016/j.compedu.2020.103845.
+Salazar-Concha, C., y Peñarroja, V. (2022). Validación de la versión en español de la escala de tecnoestrés. Anales de Psicología, 38(3), 518–529. https://doi.org/10.6018/a.1
+Taveras-Sánchez, B. (2025). Percepción docente sobre IA. Comunicar, 33(83), 115–127. https://doi.org/10.5281/zenodo.555`;
 
 // Párrafo que solo existe en el "texto completo" simulado de un artículo (no en su resumen)
 const TEXTO_COMPLETO = `La evaluación formativa se distingue de la sumativa porque ofrece retroalimentación oportuna durante el proceso de aprendizaje y no solo al final del curso.

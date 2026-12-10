@@ -169,6 +169,7 @@ window.COTEJO_I18N = {
   rMis: ['DOI de otro trabajo', 'DOI of another work', 'DOI de outro trabalho'],
   rBad: ['DOI no existe', 'DOI does not exist', 'DOI não existe'],
   rNf: ['No encontrada', 'Not found', 'Não encontrada'],
+  rTitle: ['Encontrada, con título distinto (¿traducido?)', 'Found, with a different title (translated?)', 'Encontrada, com título diferente (traduzido?)'],
   rNo: ['Sin respuesta: verificar luego', 'No response: check later', 'Sem resposta: verificar depois'],
   certT: ['Constancia del análisis', 'Analysis certificate', 'Certificado da análise'],
   cDoc: ['Documento', 'Document', 'Documento'],

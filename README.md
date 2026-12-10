@@ -58,7 +58,7 @@ Una vez instalada abre sin internet. Sin conexión revisa alteraciones y compara
 | `manifest.webmanifest`, `sw.js`, `icons/` | App instalable y funcionamiento sin conexión. |
 | `CITATION.cff` | Cómo citar el software (GitHub muestra el botón «Cite this repository»). |
 | `tests/engine.test.js` | 31 pruebas unitarias del motor. |
-| `tests/e2e/` | 47 comprobaciones en navegador: escritorio y móvil, comparación lado a lado, cita APA, exclusión de fuentes, idiomas, PDF, sin conexión, modo docente, verificación de constancia y app instalable. |
+| `tests/e2e/` | 51 comprobaciones en navegador: escritorio y móvil, comparación lado a lado, cita APA, exclusión de fuentes, idiomas, PDF, sin conexión, modo docente, verificación de constancia y app instalable. |
 
 ## Pruebas
 

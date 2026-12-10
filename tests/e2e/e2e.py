@@ -56,7 +56,12 @@ def handler(route):
             assert len(q['srsearch'][0]) <= 300, 'consulta de Wikipedia demasiado larga'
             return route.fulfill(json={'query': {'search': [{'pageid': 77, 'title': 'Aprendizaje móvil'}] if any_in(q['srsearch'][0], F['FUENTE_WIKI']) else []}}, headers=H)
         return route.fulfill(json={'query': {'pages': {'77': {'pageid': 77, 'title': 'Aprendizaje móvil', 'extract': F['FUENTE_WIKI']}}}}, headers=H)
+    if 'api.datacite.org' in u:
+        if 'zenodo.555' in unquote(u): return route.fulfill(json={'data': {'attributes': {'titles': [{'title': 'Percepción docente sobre IA'}]}}}, headers=H)
+        return route.fulfill(status=404, json={'errors': [{'status': '404'}]}, headers=H)
     if 'api.crossref.org' in u:
+        if '/works/10.5281' in unquote(u): return route.fulfill(status=404, body='Resource not found.', headers=H)
+        if '/works/10.6018' in unquote(u): return route.fulfill(json={'message': {'DOI': '10.6018/a.1', 'title': ['Validation of the Spanish version of the Technostress Scale'], 'author': [{'family': 'Salazar-Concha'}], 'issued': {'date-parts': [[2022]]}}}, headers=H)
         calls['cr'] += 1
         if '/works/10.1016' in unquote(u): return route.fulfill(json={'message': {'DOI': '10.1016/j.compedu.2020.103845', 'title': ['Mobile learning in rural schools']}}, headers=H)
         if '/works/10.1234' in unquote(u): return route.fulfill(status=404, body='Resource not found.', headers=H)
@@ -106,6 +111,9 @@ with sync_playwright() as p:
         check(f'[{tag}] alertas de alteraciones', 'otro alfabeto' in txt and 'Texto escondido' in txt and 'DOI' in txt)
         check(f'[{tag}] paráfrasis marcada', pg.locator('#docView mark.para').count() >= 1)
         check(f'[{tag}] ADN del documento', pg.locator('#strip i').count() > 10)
+        refs = pg.inner_text('#report table')
+        check(f'[{tag}] DOI de DataCite (Zenodo) aceptado', 'Taveras' in refs and refs.count('DOI no existe') == 1)
+        check(f'[{tag}] título traducido no se acusa', 'título distinto' in refs and 'DOI de otro trabajo' not in refs)
         check(f'[{tag}] constancia con autoría', 'Luis Miguel Cancio Cordero' in txt and len(re.findall(r'\b[0-9a-f]{64}\b', txt)) == 2)
         # comparación lado a lado
         pg.locator('#docView mark:not(.para)').first.click()

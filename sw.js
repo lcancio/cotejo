@@ -1,5 +1,5 @@
 /* Cotejo — funcionamiento sin conexión. Copyright (C) 2026 Luis Miguel Cancio Cordero. AGPL-3.0 */
-const CACHE = 'cotejo-0.2.3';
+const CACHE = 'cotejo-0.2.4';
 const SHELL = ['./', './index.html', './engine.js', './i18n.js', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
