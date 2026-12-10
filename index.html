@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotejo — verificador de originalidad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cotejo">
+<meta name="author" content="Luis Miguel Cancio Cordero">
+<meta name="description" content="Verificador abierto y gratuito de originalidad para tesis, monográficos y artículos. El documento se analiza en tu navegador.">
+<style>
+/* VOICE: sobrio y confiable, como una constancia académica.
+   IDEA: un acta de cotejo: el documento a la izquierda, sus fuentes numeradas al margen.
+   PICTURE: la propia herramienta (zona para soltar el archivo) y luego el informe con el índice grande.
+   COLOUR and TYPE: blanco, tinta casi negra, ultramar como acento; serif del sistema para títulos, sans del sistema para texto (sin fuentes web: ahorra datos).
+   LAYOUT: una columna de trabajo; el informe en dos columnas desde 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mute:light-dark(#5b5a66,#a3a2b5);--line:light-dark(#e3e2ea,#262838);--card:light-dark(#f6f6fa,#151726);--acc:light-dark(#1d2bd8,#8c96ff);--ok:light-dark(#12784a,#58d39a);--warn:light-dark(#a35a00,#ffb35c);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--acc);color:light-dark(#fff,#0d0e18);padding-block:clamp(22px,3vw,40px)}
+header h1{font-size:clamp(32px,5vw,48px);margin:0}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+#install{display:none;background:#fff;color:#1d2bd8;border-color:#fff}
+header p{margin:.4em 0 0;max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header class="band"><div class="wrap">
+  <div><h1>Cotejo</h1>
+  <p>Verificador abierto y gratuito de originalidad para tesis, monográficos y artículos. Tu documento se analiza dentro de tu navegador: a internet solo salen frases cortas de búsqueda.</p></div>
+  <button id="install" type="button">Instalar la app</button>
+</div></header>
+
+<style>
+#work{display:grid;gap:20px}
+.drop{border:2px dashed var(--acc);border-radius:16px;padding:clamp(24px,5vw,48px);text-align:center;background:var(--card);cursor:pointer;transition:background .2s}
+.drop.over{background:light-dark(#e8eaff,#1c2050)}
+.drop strong{font-size:20px;display:block;margin-bottom:4px}
+.file-ok{font-weight:600;color:var(--ok)}
+details.box{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.box summary{cursor:pointer;font-weight:600;min-height:28px}
+textarea{width:100%;min-height:160px;font:16px/1.5 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:12px 16px}
+legend{font-weight:600;padding:0 6px}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.run{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#log{font-size:14px;margin-top:6px}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+</style>
+<main class="band"><div class="wrap" id="work">
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Elegir documento">
+    <strong>Suelta aquí tu tesis o artículo</strong>
+    <span class="mute">o toca para elegirlo · Word (.docx), PDF con texto o .txt</span>
+    <div id="fileName" class="file-ok" aria-live="polite"></div>
+    <input id="file" type="file" accept=".docx,.pdf,.txt" hidden>
+  </div>
+
+  <details class="box"><summary>No tengo archivo: pegar el texto</summary>
+    <textarea id="paste" placeholder="Pega aquí el texto completo, incluida la bibliografía."></textarea>
+  </details>
+
+  <div class="opts">
+    <fieldset><legend>Profundidad</legend>
+      <label class="ck"><input type="radio" name="depth" value="rapido"> <span>Rápida<br><span class="small mute">10 consultas · ideal con datos móviles</span></span></label>
+      <label class="ck"><input type="radio" name="depth" value="normal" checked> <span>Normal<br><span class="small mute">25 consultas</span></span></label>
+      <label class="ck"><input type="radio" name="depth" value="profundo"> <span>Profunda<br><span class="small mute">50 consultas · usa más datos</span></span></label>
+    </fieldset>
+    <fieldset><legend>Fuentes</legend>
+      <label class="ck"><input type="checkbox" id="srcOA" checked> <span>Artículos científicos<br><span class="small mute">OpenAlex: catálogo abierto mundial</span></span></label>
+      <label class="ck"><input type="checkbox" id="srcWP" checked> <span>Wikipedia<br><span class="small mute">en el idioma del documento</span></span></label>
+      <label class="ck"><input type="checkbox" id="srcCR" checked> <span>Verificar referencias<br><span class="small mute">Crossref: detecta citas que no existen</span></span></label>
+    </fieldset>
+    <fieldset><legend>Filtros</legend>
+      <label class="ck"><input type="checkbox" id="exQ" checked> <span>Excluir citas entre comillas</span></label>
+      <label class="ck"><input type="checkbox" id="exB" checked> <span>Excluir la bibliografía</span></label>
+      <label class="ck"><span>Coincidencia mínima: <select id="minRun"><option>6</option><option selected>8</option><option>12</option><option>20</option></select> palabras seguidas</span></label>
+    </fieldset>
+  </div>
+
+  <details class="box"><summary>Comparar con otros trabajos (opcional)</summary>
+    <p class="note">Agrega tesis anteriores, trabajos de compañeros o borradores. Se comparan en tu equipo, sin subir nada.</p>
+    <input id="others" type="file" accept=".docx,.pdf,.txt" multiple>
+    <div id="othersList" class="small mute"></div>
+  </details>
+
+  <div>
+    <div class="run">
+      <button id="go" class="pri" disabled>Analizar originalidad</button>
+      <span id="data" class="small mute"></span>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <div id="log" class="mute" aria-live="polite"></div>
+  </div>
+  <p class="note">El índice de similitud no es un veredicto de plagio. Una coincidencia bien citada es legítima. Revisa cada fragmento marcado antes de sacar conclusiones.</p>
+</div></main>
+
+<style>
+#report{display:none;border-top:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.top{grid-template-columns:300px minmax(0,1fr)}}
+.score{border-radius:16px;padding:20px;background:var(--card);border:1px solid var(--line)}
+.score .big{font:700 clamp(56px,9vw,84px)/1 "Iowan Old Style",Palatino,Georgia,serif}
+.lvl{display:inline-block;font-weight:700;margin-top:6px}
+.lvl.ok{color:var(--ok)}.lvl.warn{color:var(--warn)}.lvl.bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:14px;margin-top:12px}
+.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.alerts{display:grid;gap:10px}
+.alert{border-radius:12px;padding:12px 16px;border:1px solid var(--line);border-left-width:6px}
+.alert.bad{border-left-color:var(--bad)}.alert.warn{border-left-color:var(--warn)}.alert.ok{border-left-color:var(--ok)}
+.alert b{display:block}
+.srcs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.srcs li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.srcs .n{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;background:hsl(var(--h) 90% 84%);color:#14110f}
+.srcs .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srcs a{color:var(--acc)}
+.doc{white-space:pre-wrap;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font:16px/1.7 "Iowan Old Style",Palatino,Georgia,serif}
+mark{background:hsl(var(--h) 90% 84%);color:#14110f;border-radius:3px;padding:0 1px}
+mark sup{font:700 10px system-ui;margin-left:2px}
+.para{text-decoration:underline dashed hsl(var(--h) 70% 45%) 2px;text-underline-offset:4px;background:none;color:inherit}
+:root[data-theme=dark] mark:not(.para){background:hsl(var(--h) 55% 72%)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{font-weight:700;white-space:nowrap}.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}
+.cert{border:2px solid var(--acc);border-radius:16px;padding:20px}
+.cert dl{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:6px 16px;margin:0}
+.cert dt{color:var(--mute);font-size:14px}.cert dd{margin:0}
+@media(max-width:600px){.cert dl{grid-template-columns:minmax(0,1fr);gap:2px}.cert dd{margin-bottom:8px}.cert{padding:16px}}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+section.part{margin-top:28px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media print{main,header,.actions{display:none!important}#report{display:block!important;border:0}.doc{max-height:none;overflow:visible}body{background:#fff;color:#000}}
+</style>
+<section id="report" class="band" aria-live="polite"><div class="wrap" id="reportInner"></div></section>
+
+<style>footer{border-top:1px solid var(--line)}footer p{max-width:80ch}</style>
+<footer class="band small mute"><div class="wrap">
+  <p><b>Qué revisa esta versión:</b> coincidencias textuales con resúmenes de artículos científicos (OpenAlex), Wikipedia y los trabajos que agregues; posible paráfrasis; referencias que no existen; y trucos para engañar verificadores (letras de otros alfabetos, caracteres invisibles, texto oculto o en blanco en Word).</p>
+  <p><b>Qué no revisa todavía:</b> textos completos de revistas de pago, tesis de repositorios que no están en OpenAlex, páginas web en general, PDF escaneados (sin texto) ni traducciones de otro idioma.</p>
+  <p>Cotejo · creado por <b>Luis Miguel Cancio Cordero</b> · República Dominicana · código abierto (licencia AGPL-3.0) · versión <span id="ver"></span></p>
+</div></footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

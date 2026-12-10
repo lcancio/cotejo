@@ -1,0 +1,11 @@
+{
+  "name": "cotejo",
+  "version": "0.1.0",
+  "description": "Verificador abierto y gratuito de originalidad para tesis y artículos académicos",
+  "license": "AGPL-3.0-only",
+  "author": "Luis Miguel Cancio Cordero (https://github.com/lcancio)",
+  "scripts": {
+    "test": "node --test tests/engine.test.js",
+    "test:e2e": "cd tests/e2e && npm i --no-save jszip@3.10.1 pdfjs-dist@3.11.174 && node -e \"console.log(JSON.stringify(require('../fixtures.js')))\" > fx.json && python3 make_fixtures.py && python3 e2e.py"
+  }
+}
